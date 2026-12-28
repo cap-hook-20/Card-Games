@@ -3,6 +3,10 @@ Made by Floyd
 
 A single player card game collection that runs in the terminal made in python. Play Blackjack and Higher or Lower (as of v1.1) and gamble away your chips.
 
+<img width="603" height="395" alt="image" src="https://github.com/user-attachments/assets/24538bfa-236b-4c68-9d1f-90abe7ed7289" />
+
+
+
 ### The game as of 1.1 features:
 - Blackjack, with double down, split, surrender and insurance.
 - Higher or Lower, where the riskier the guess, the more it pays.
