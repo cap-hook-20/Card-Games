@@ -30,10 +30,18 @@ def hand_value(hand):
         aces -= 1
     return total
 
+def is_soft(hand):
+    #ace counting as 11 not 1
+    hard_total = hand_value([c for c in hand if c[0] != "A"])
+    hard_total += sum(1 for c in hand if c[0] == "A")
+    return hand_value(hand) != hard_total
+    
+    
 #Display
 def show(name, hand):
     cards = ", ".join(f"{rank} of {suit}" for rank, suit in hand)
-    print(f"{name}: {cards} ({hand_value(hand)})")
+    label = "soft " if is_soft(hand) else ""
+    print(f"{name}: {cards} ({label}{hand_value(hand)})\n")
 
 
 def play_round():
@@ -46,13 +54,13 @@ def play_round():
     player_natural = hand_value(player) == 21
     dealer_natural = hand_value(dealer) == 21
     if player_natural or dealer_natural:
-        show("Dealer", dealer)
+        show("Dealer has", dealer)
         if player_natural and dealer_natural:
-            print("Push (Draw).")
+            print("You both have blackjack! Push (Draw).")
         elif player_natural:
-            print("Blackjack!")
+            print("Blackjack! You win!")
         else:
-            print("Dealer has blackjack.")
+            print("Dealer has blackjack! You lose.")
         return
     
     while hand_value(player) < 21:
@@ -60,8 +68,10 @@ def play_round():
         if choice == "s":
             break
         if choice == "h":
-            player.append(deck.pop())
-            show("You", player)
+            card = deck.pop()
+            player.append(card)
+            print(f"\nYou picked up: {card[0]} of {card[1]}")
+            show("You have", player)
             
     if hand_value(player) > 21:
         print("Bust! Dealer wins.")
@@ -72,17 +82,25 @@ def play_round():
     show("Dealer", dealer)
     
     you, them = hand_value(player), hand_value(dealer)
-    if them > 21 or you > them:
-        print("You win!")
+    if them > 21:
+        print("Dealer busts, You win!")
+    elif you > them:
+        print(f"{you} beats {them}, You win!")
     elif you < them:
-        print("Dealer wins.")
+        print(f"{them} beats {you}, Dealer wins.")
     else:
         print("Push (Draw).")
         
 
-if __name__ == "__main__":
-    print("\n          BLACKJACK\n------------------------------")
+if __name__ == "__main__":  
+    print("\n          BLACKJACK\n------------------------------\n")
+    if input("Show Rules? (y/n): ").strip().lower() == "y":
+        print('\nThe goal is to try and get your hand total as close to 21\nbut without going over ("busting")')
+        print("\nCard Values:\n2-10: Face Value\nJack, Queen, King: 10\nAce: 11 (soft) or 1 (hard)")
+        print('\nOn your turn you can either "hit" to take another card,\nor "Stand" to keep your total and end your turn.')
+        print("\nThe dealer must hit until reaching a soft 17 or higher.")
     while True:
         play_round()
         if input("\nPlay again? (y/n): ").strip().lower() != "y":
             break
+
