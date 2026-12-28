@@ -1,5 +1,5 @@
 from cards import RANKS, new_deck, card_name
-from ui import intro, ask_bet
+from ui import intro, ask_bet, pause
 
 RULES = [
     """Goal:
@@ -26,53 +26,88 @@ def multiplier(deck, current, guess):
     wins = higher if guess == "h" else lower
     return (higher + lower) / wins if wins else 0
 
+shoe = []
+def check_shoe():
+    if len(shoe) < 10:
+        print("\nShuffling the deck...")
+        pause()
+        shoe[:] = new_deck()
+
 def play_round(bet):
-    deck = new_deck()
-    current = deck.pop()
+    check_shoe()
+    current = shoe.pop()
     pot = bet
+    streak = 0
+    guessed = False
     
     while True:
-        if not deck:
-            deck = new_deck()
-        up = multiplier(deck, current, "h")
-        down = multiplier(deck, current, "l")
-        print(f"{'-' * 50}\n\nCurrent card: {card_name(current)}    Pot: {int(pot)}")
+        check_shoe()
+        up = multiplier(shoe, current, "h")
+        down = multiplier(shoe, current, "l")
+        print(f"\n{'-' * 50}\n\nCurrent card: {card_name(current)}            Pot: {int(pot)}")
         print(f"Higher pays x{up:.2f}, lower pays x{down:.2f}")
         
+        options = {}
+        if up:
+            options["h"] = "higher"
+        if down:
+            options["l"] = "lower"
+        if guessed:
+            options["c"] = "cash out"
+        menu = ", ".join(f"{key} = {word}" for key, word in options.items())
+        
         guess = ""
-        while guess not in ("h", "l", "c"):
-            guess = input("Higher, lower or cash out? (h/l/c): ").strip().lower()
+        while guess not in options:
+            guess = input(f"{menu}: ").strip().lower()
+        
+        print()
         if guess == "c":
-            return int(pot)
+            print(f"You cash out {int(pot)} chips.")
+            return int(pot), streak
 
-        card = deck.pop()
-        print(f"\nYou drew: {card_name(card)}")
+        pause()
+        guessed = True
+        card = shoe.pop()
+        print(f"You drew: {card_name(card)}")
         
         if card[0] == current[0]:
             print("Same rank, it's a draw.")
         elif (RANKS.index(card[0]) > RANKS.index(current[0])) == (guess == "h"):
             print("Correct!")
             pot *= up if guess == "h" else down
+            streak += 1
         else:
             print("Wrong! You lose the pot.")
-            return 0
+            return 0, streak
         
         current = card
+
+
 
 MIN_BET = 10
         
 def main(chips):
     intro("Higher or Lower", RULES)
+    start = chips
+    games = best = 0
+    bet = None
+    
     while chips >= MIN_BET:
-        bet = ask_bet(chips, MIN_BET)
-        chips = chips - bet + play_round(bet)
+        bet = ask_bet(chips, MIN_BET, bet)
+        if bet is None:
+            break
+        payout, streak = play_round(bet)
+        chips += payout - bet
+        games += 1
+        best = max(best, streak)
+        print("-" * 50)
         
-        print(f"Chips: {chips}")
-        if chips >= MIN_BET and input(f"\n{'-' * 50}\nPlay again? (y/n): ").strip().lower() != "y":
-            return chips
-
-    print(F"You need at least {MIN_BET} chips to play.")
-    return chips
+    if chips < MIN_BET:
+        print(F"You have {chips} chips left. You need at least {MIN_BET} to play.")
+    
+    stats = {"Games played": games, "Best winning streak": best,
+            "Chips up/down": f"{chips - start:+}"}
+    return chips, stats
 
 if __name__ == "__main__":
     main(100)

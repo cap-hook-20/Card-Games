@@ -13,7 +13,7 @@ RANKS = [
 ]
 
 # Deck shuffling
-def new_deck():
-    deck = [(rank, suit) for suit in SUITS for rank in RANKS]
+def new_deck(decks=1):
+    deck = [(rank, suit) for _ in range(decks) for suit in SUITS for rank in RANKS]
     random.shuffle(deck)
     return deck
