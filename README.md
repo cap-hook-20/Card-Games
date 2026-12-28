@@ -1,14 +1,22 @@
-goals:
-A program that has multiple card games to choose from to play. 
-perhaps a currency to gamble away?
+# Terminal Card Games
+Made by Floyd
 
-right now I have created a working blackjack game that runs in the terminal, 
-next I will polish that and then attempt at creating some art for the actual game.
+A single player card game collection that runs in the terminal made in python. Play Blackjack and Higher or Lower (as of v1.1) and gamble away your chips.
 
-current games I want to include:
-blackjack
-war
-video poker
-higher or lower
-texas hold em
+### The game as of 1.1 features:
+- Blackjack, with double down, split, surrender and insurance.
+- Higher or Lower, where the riskier the guess, the more it pays.
+- Betting, with chips that carry between both games.
+- A summary of how you did when you leave a table.
+- In-game rules for both games.
 
+### Play:
+Download the exe file from the lastest release.
+Chips don't save yet so closing resets you to 100.
+
+### Credits:
+AI: Again, I wrote most of the code, and created working prototypes for both games before using ai, but Claude did help me with polish and bug fixing.
+
+### Extra Yap:
+I wanted to make a poker game with my own card art, but Blackjack seemed like a much easier place to start. So this is 100% not going to stay terminal, and will not be only two games! However having working version of the games seemed like a good idea.
+Next up I want to add video poker, then my own card art and proper graphics, and eventually Texas Hold'em.
