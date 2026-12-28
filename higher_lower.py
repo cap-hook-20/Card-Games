@@ -1,4 +1,4 @@
-from cards import RANKS, new_deck
+from cards import RANKS, new_deck, card_name
 from ui import intro, ask_bet
 
 RULES = [
@@ -19,10 +19,6 @@ Enter "c" to cash out and take the pot,
 rounded down to whole chips.""",
 ]
 
-def name(card):
-    rank, suit = card
-    return f"{rank} of {suit}"
-
 def multiplier(deck, current, guess):
     value = RANKS.index(current[0])
     higher = sum(1 for c in deck if RANKS.index(c[0]) > value)
@@ -40,7 +36,7 @@ def play_round(bet):
             deck = new_deck()
         up = multiplier(deck, current, "h")
         down = multiplier(deck, current, "l")
-        print(f"{'-' * 50}\n\nCurrent card: {name(current)}    Pot: {int(pot)}")
+        print(f"{'-' * 50}\n\nCurrent card: {card_name(current)}    Pot: {int(pot)}")
         print(f"Higher pays x{up:.2f}, lower pays x{down:.2f}")
         
         guess = ""
@@ -50,7 +46,7 @@ def play_round(bet):
             return int(pot)
 
         card = deck.pop()
-        print(f"\nYou drew: {name(card)}")
+        print(f"\nYou drew: {card_name(card)}")
         
         if card[0] == current[0]:
             print("Same rank, it's a draw.")

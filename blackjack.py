@@ -1,4 +1,4 @@
-from cards import new_deck
+from cards import new_deck, card_name
 from ui import intro, ask_bet
 
 #Backjack rules
@@ -26,7 +26,7 @@ def is_soft(hand):
 
 #Display
 def show(name, hand):
-    cards = ", ".join(f"{rank} of {suit}" for rank, suit in hand)
+    cards = ", ".join(card_name(c) for c in hand)
     label = "soft " if is_soft(hand) else ""
     print(f"{name}: {cards} ({label}{hand_value(hand)})\n")
 
@@ -34,7 +34,7 @@ def play_round():
     deck = new_deck()
     player = [deck.pop(), deck.pop()]
     dealer = [deck.pop(), deck.pop()]
-    print(f"{'-' * 50}\n\nDealer shows: {dealer[0][0]} of {dealer[0][1]}")
+    print(f"{'-' * 50}\n\nDealer shows: {card_name(dealer[0])}")
     show("You have", player)
     
     player_natural = hand_value(player) == 21
@@ -58,7 +58,7 @@ def play_round():
         if choice == "h":
             card = deck.pop()
             player.append(card)
-            print(f"\nYou picked up: {card[0]} of {card[1]}")
+            print(f"\nYou picked up: {card_name(card)}")
             show("You have", player)
             
     if hand_value(player) > 21:

@@ -1,5 +1,10 @@
 import random
 
+SYMBOLS = {"hearts": "♥", "diamonds": "♦", "clubs": "♣", "spades": "♠"}
+def card_name(card):
+    rank, suit = card
+    short = rank if rank == "10" else rank[0]
+    return f"{short}{SYMBOLS[suit]}"
 # The cards
 SUITS = ["hearts", "diamonds", "clubs", "spades"]
 RANKS = [
