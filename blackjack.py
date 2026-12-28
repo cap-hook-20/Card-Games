@@ -21,7 +21,7 @@ def hand_value(hand):
 def is_soft(hand):
     #ace counting as 11 not 1
     hard_total = hand_value([c for c in hand if c[0] != "Ace"])
-    hard_total += sum(1 for c in hand if c[0] == "Ace")
+    hard_total += sum(c[0] == "Ace" for c in hand)
     return hand_value(hand) != hard_total
 
 def show(name, hand):
@@ -48,7 +48,7 @@ def play_round(chips, bet):
     dealer = [deck.pop(), deck.pop()]
     print(f"\n{'-' * 50}\n\nDealer shows: {card_name(dealer[0])}")
     show("You have", player)
-    
+
     insurance = 0
     half = bet // 2
     if dealer[0][0] == "Ace" and half and chips >= bet + half:
@@ -57,23 +57,26 @@ def play_round(chips, bet):
         print()
     player_natural = hand_value(player) == 21
     dealer_natural = hand_value(dealer) == 21
-    if player_natural or dealer_natural:
+    if player_natural:
         if dealer_natural:
             pause()
             show("Dealer has", dealer)
         side = insurance * 2 if dealer_natural else -insurance
-        if player_natural and dealer_natural:
+        if dealer_natural:
             print("You both have blackjack! Push.")
             return side
-        if player_natural:
-            print("Blackjack! You win!")
-            return side + bet * 3 // 2
+        print("Blackjack! You win!")
+        return side + bet * 3 // 2
+    elif dealer_natural:
+        pause()
+        show("Dealer has", dealer)
+        side = insurance * 2 if dealer_natural else -insurance
         print("Dealer has blackjack! You lose.")
         return side - bet
-    
+
     if insurance:
         print("No dealer blackjack. Insurance lost.\n")
-        
+
     spare = chips - bet - insurance
     hands = [[player, bet]]
     i = 0
@@ -87,7 +90,7 @@ def play_round(chips, bet):
             if hand[0][0] == "Ace":
                 i += 1
                 continue
-        
+
         while hand_value(hand) < 21:
             first = len(hand) == 2
             options = {"h": "hit", "s": "stand"}
@@ -97,7 +100,7 @@ def play_round(chips, bet):
                     options["p"] = "split"
             if first and len(hands) == 1:
                 options["r"] = "surrender"
-            
+
             menu = ", ".join(f"{key} = {word}" for key, word in options.items())
             choice = input(f"{menu}: ").strip().lower()
             if choice not in options:
@@ -117,7 +120,7 @@ def play_round(chips, bet):
                 if hand[0][0] == "Ace":
                     break
                 continue
-        
+
             if choice == "d":
                 spare -= stake
                 stake *= 2
@@ -129,11 +132,11 @@ def play_round(chips, bet):
             show("You have", hand)
             if choice == "d":
                 break
-        
+
         if hand_value(hand) > 21:
             print("Bust!\n")
         i += 1
-    
+
     if any(hand_value(hand) <= 21 for hand, stake in hands):
         pause()
         show("Dealer", dealer)
@@ -142,10 +145,10 @@ def play_round(chips, bet):
             dealer.append(deck.pop())
             show("Dealer", dealer)
 
-    
+
     net = -insurance
     them = hand_value(dealer)
-    
+
     for number, (hand, stake) in enumerate(hands, 1):
         label = f"Hand {number}: y" if len(hands) > 1 else "Y"
         you = hand_value(hand)
@@ -157,7 +160,7 @@ def play_round(chips, bet):
             net += stake
         else:
             print(f"{label}ou push.")
-    
+
     return net
 
 RULES = [
@@ -230,13 +233,3 @@ def main(chips):
 
 if __name__ == "__main__":
     main(100)
-
-
-"""IDEAS FOR IMPROVEMENT:
-press enter to repeat you last bet.
-summary that shows hands played, won, lost,
-and chips up or down when you leave the table.
-some short pauses for the dealer (and player)
-tells when reshuffling and has a little pause?
-
-"""
