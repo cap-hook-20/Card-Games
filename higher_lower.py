@@ -1,5 +1,5 @@
 from cards import RANKS, new_deck
-from ui import intro
+from ui import intro, ask_bet
 
 RULES = [
     """Goal:
@@ -9,50 +9,74 @@ Build the longest streak you can.""",
     """Card Order:
 2 is the lowest and Ace is the highest.
 Suits don't matter.""",
-    
-    """Scoring
-A correct guess adds 1 to your streak.
-A matching rank is a draw, so your streak stays.
-A wrong guess ends the game.""",
+    """Betting:
+Place your bet to start the pot, 10 chips minimum.
+Each correct guess multiplies it, with risky guesses paying more.
+A matching rank is a draw, and the pot stays the same.
+A wrong guess loses the whole pot.""",
+    """Cashing Out:
+Enter "c" to cash out and take the pot,
+rounded down to whole chips.""",
 ]
 
 def name(card):
     rank, suit = card
     return f"{rank} of {suit}"
 
-def play_round():
+def multiplier(deck, current, guess):
+    value = RANKS.index(current[0])
+    higher = sum(1 for c in deck if RANKS.index(c[0]) > value)
+    lower = sum(1 for c in deck if RANKS.index(c[0]) < value)
+    wins = higher if guess == "h" else lower
+    return (higher + lower) / wins if wins else 0
+
+def play_round(bet):
     deck = new_deck()
     current = deck.pop()
-    streak = 0
+    pot = bet
     
     while True:
-        print(f"{'-' * 50}\n\nCurrent card: {name(current)}    Streak: {streak}")
-        guess = ""
-        while guess not in ("h", "l"):
-            guess = input("Higher or lower? (h/l): ").strip().lower()
-            
         if not deck:
             deck = new_deck()
+        up = multiplier(deck, current, "h")
+        down = multiplier(deck, current, "l")
+        print(f"{'-' * 50}\n\nCurrent card: {name(current)}    Pot: {int(pot)}")
+        print(f"Higher pays x{up:.2f}, lower pays x{down:.2f}")
+        
+        guess = ""
+        while guess not in ("h", "l", "c"):
+            guess = input("Higher, lower or cash out? (h/l/c): ").strip().lower()
+        if guess == "c":
+            return int(pot)
+
         card = deck.pop()
         print(f"\nYou drew: {name(card)}")
         
-        difference = RANKS.index(card[0]) - RANKS.index(current[0])
-        if difference == 0:
+        if card[0] == current[0]:
             print("Same rank, it's a draw.")
-        elif (difference > 0) == (guess == 'h'):
+        elif (RANKS.index(card[0]) > RANKS.index(current[0])) == (guess == "h"):
             print("Correct!")
-            streak += 1
+            pot *= up if guess == "h" else down
         else:
-            print(f"Wrong! Final streak: {streak}")
-            return
+            print("Wrong! You lose the pot.")
+            return 0
+        
         current = card
+
+MIN_BET = 10
         
-def main():
+def main(chips):
     intro("Higher or Lower", RULES)
-    while True:
-        play_round()
-        if input("\nPlay again? (y/n): ").strip().lower() != "y":
-            break
+    while chips >= MIN_BET:
+        bet = ask_bet(chips, MIN_BET)
+        chips = chips - bet + play_round(bet)
         
+        print(f"Chips: {chips}")
+        if chips >= MIN_BET and input(f"\n{'-' * 50}\nPlay again? (y/n): ").strip().lower() != "y":
+            return chips
+
+    print(F"You need at least {MIN_BET} chips to play.")
+    return chips
+
 if __name__ == "__main__":
-    main()
+    main(100)
