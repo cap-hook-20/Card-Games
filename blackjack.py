@@ -1,17 +1,5 @@
-import random
-
-#The cards
-SUITS = ["hearts", "diamonds", "clubs", "spades"]
-RANKS = [
-    "2", "3", "4", "5", "6", "7", "8", "9",
-    "10", "J", "Q", "K", "A"
-]
-
-#deck shuffling
-def new_deck():
-    deck = [(rank, suit) for suit in SUITS for rank in RANKS]
-    random.shuffle(deck)
-    return deck
+from cards import new_deck
+from ui import intro
 
 #Backjack rules
 def hand_value(hand):
@@ -35,20 +23,18 @@ def is_soft(hand):
     hard_total = hand_value([c for c in hand if c[0] != "A"])
     hard_total += sum(1 for c in hand if c[0] == "A")
     return hand_value(hand) != hard_total
-    
-    
+
 #Display
 def show(name, hand):
     cards = ", ".join(f"{rank} of {suit}" for rank, suit in hand)
     label = "soft " if is_soft(hand) else ""
     print(f"{name}: {cards} ({label}{hand_value(hand)})\n")
 
-
 def play_round():
     deck = new_deck()
     player = [deck.pop(), deck.pop()]
     dealer = [deck.pop(), deck.pop()]
-    print(f"\nDealer shows: {dealer[0][0]} of {dealer[0][1]}")
+    print(f"{'-' * 50}\n\nDealer shows: {dealer[0][0]} of {dealer[0][1]}")
     show("You have", player)
     
     player_natural = hand_value(player) == 21
@@ -90,17 +76,41 @@ def play_round():
         print(f"{them} beats {you}, Dealer wins.")
     else:
         print("Push (Draw).")
-        
 
-if __name__ == "__main__":  
-    print("\n          BLACKJACK\n------------------------------\n")
-    if input("Show Rules? (y/n): ").strip().lower() == "y":
-        print('\nThe goal is to try and get your hand total as close to 21\nbut without going over ("busting")')
-        print("\nCard Values:\n2-10: Face Value\nJack, Queen, King: 10\nAce: 11 (soft) or 1 (hard)")
-        print('\nOn your turn you can either "hit" to take another card,\nor "Stand" to keep your total and end your turn.')
-        print("\nThe dealer must hit until reaching a soft 17 or higher.")
+RULES = [
+    """The Goal:
+Beat the dealer by getting closer to 21 without going over.""",
+
+    """Card Values:
+2-10: face value.
+Jack, Queen, King: 10.
+Ace: 11 or 1, whichever helps your hand more.
+A "Soft" hand has an ace counting as 11.""",
+
+    """Your Turn:
+"Hit" to take another card, or "stand" to keep your total.
+If you go over 21, you bust and lose straight away.""",
+
+    """Dealer:
+The dealer draws until reaching 17 or higher,
+and stands on a soft 17.""",
+
+    """Winning:
+You win if your total is higher then the dealer's,
+or if the dealer busts. Equal totals are a draw (a "push").""",
+
+    """Blackjack:
+An Ace plus a 10, J, Q, or K as you first two dealt cards (a 21).
+It instantly beats any other hand, unless the dealer also has on.""",
+]
+
+
+def main():
+    intro("Blackjack", RULES)
     while True:
         play_round()
-        if input("\nPlay again? (y/n): ").strip().lower() != "y":
+        if input(f"\n{'-' * 50}\nPlay again? (y/n): ").strip().lower() != "y":
             break
 
+if __name__ == "__main__":
+    main()
